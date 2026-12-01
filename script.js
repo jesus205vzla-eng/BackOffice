@@ -1,12 +1,11 @@
 const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
 
-// Elementos de las páginas
+
 const mensaje = document.getElementById("mensaje");
 const formularioLogin = document.getElementById("formulario-login");
 const formularioRegistro = document.getElementById("formulario-registro");
 const formProyecto = document.getElementById("form-proyecto");
 
-/* --- Funciones compartidas (token y usuario) --- */
 
 function obtenerToken() {
   return localStorage.getItem("authToken");
@@ -26,8 +25,6 @@ function cerrarSesion() {
   window.location.replace("login.html");
 }
 
-// Pide a la api los datos y los devuelve
-// Si ocurre un error lanza el Error con el mensaje y el código en error.estado
 async function peticion(ruta, opciones = {}) {
   const headers = { "Content-Type": "application/json" };
   if (obtenerToken()) headers["auth-token"] = obtenerToken();
@@ -36,7 +33,6 @@ async function peticion(ruta, opciones = {}) {
     throw new Error("No se pudo conectar con el servidor. Revisa tu internet.");
   });
 
-  // La respuesta puede ser JSON, texto o venir vacía 
   const texto = await respuesta.text();
   let datos = null;
   try {
@@ -59,17 +55,16 @@ async function peticion(ruta, opciones = {}) {
   return datos;
 }
 
-// manda mensaje de tipo: "ok" o "error"
+
 function mostrarMensaje(elemento, texto, tipo) {
   elemento.textContent = texto;
   elemento.className = "mensaje mensaje--" + tipo;
   elemento.hidden = false;
 }
 
-/* --- Login ---*/
 
 if (formularioLogin) {
-  // Si hay una secion activa te lleva directo al home
+ 
   if (obtenerToken()) window.location.replace("home.html");
 
   formularioLogin.addEventListener("submit", async (evento) => {
@@ -92,7 +87,7 @@ if (formularioLogin) {
       localStorage.setItem("usuario", JSON.stringify(datos.user || { email: correo }));
       window.location.replace("home.html");
     } catch (error) {
-      // La API responde 400 o 401 cuando el correo o la contraseña no sirven
+
       const datosMalos = error.estado === 400 || error.estado === 401;
       mostrarMensaje(mensaje, datosMalos ? "Error: correo inválido o contraseña incorrecta." : error.message, "error");
       boton.disabled = false;
@@ -100,10 +95,8 @@ if (formularioLogin) {
   });
 }
 
-/* --- Registro ---*/
 
 if (formularioRegistro) {
-  // Si hay una secion activa te lleva directo al home 
  
   if (obtenerToken()) window.location.replace("home.html");
 
@@ -133,7 +126,7 @@ if (formularioRegistro) {
   });
 }
 
-/* ---CRUD de proyectos--- */
+
 
 const lista = document.getElementById("lista-proyectos");
 const sinProyectos = document.getElementById("sin-proyectos");
@@ -145,7 +138,6 @@ const mensajeFormulario = document.getElementById("mensaje-formulario");
 let proyectos = [];
 let idEditando = null; 
 
-// "React, Node" -> ["React", "Node"]
 function textoALista(texto) {
   const lista = [];
 
@@ -157,13 +149,12 @@ function textoALista(texto) {
   return lista;
 }
 
-// Solo se acepta direcciones http o https
 function esUrl(texto) {
   return /^https?:\/\//i.test(texto);
 }
 
 async function iniciarHome() {
-  // No se entra sin el token 
+
   if (!obtenerToken()) {
     cerrarSesion();
     return;
@@ -179,7 +170,6 @@ async function iniciarHome() {
   });
   formProyecto.addEventListener("submit", guardarProyecto);
 
-  // Confirma ala api que el token sea valido al momento de pedir el proyecto
   try {
     await cargarProyectos();
   } catch (error) {
@@ -192,7 +182,6 @@ async function iniciarHome() {
   document.body.hidden = false;
 }
 
-/* ---------- Leer (Read) ---------- */
 
 async function cargarProyectos() {
   const datos = await peticion("/projects");
@@ -204,7 +193,6 @@ async function cargarProyectos() {
   document.getElementById("total-proyectos").textContent = proyectos.length;
 }
 
-// Llena la plantilla con los datos del proyecto
 function crearTarjeta(proyecto) {
   const tarjeta = plantilla.content.cloneNode(true);
 
@@ -243,23 +231,20 @@ function crearTarjeta(proyecto) {
   return tarjeta;
 }
 
-/* -- Leer un proyecto (GET /projects/:id) --*/
 
-// Pide a la api el proyecto por su id y llena el formulario con sus datos actuales
 async function editarProyecto(proyecto) {
   const id = proyecto._id || proyecto.id;
   mensaje.hidden = true;
 
   try {
     const datos = await peticion("/projects/" + id);
-    // Si la respuesta no trae el proyecto, se usa el de la lista
+    
     mostrarFormulario(datos && datos.title ? datos : proyecto);
   } catch (error) {
     mostrarFormulario(proyecto);
   }
 }
 
-/* -- Crear y Actualizar --*/
 
 
 function mostrarFormulario(proyecto) {
@@ -288,7 +273,6 @@ async function guardarProyecto(evento) {
   evento.preventDefault();
   mensajeFormulario.hidden = true;
 
-  // toma  el token del usuario en vez del ID 
   const datos = {
     title: document.getElementById("titulo").value.trim(),
     description: document.getElementById("descripcion").value.trim(),
@@ -302,7 +286,7 @@ async function guardarProyecto(evento) {
   boton.disabled = true;
 
   try {
-    // Con el id se actualiza ; sin el id se crea 
+
     await peticion(idEditando ? "/projects/" + idEditando : "/projects", {
       method: idEditando ? "PUT" : "POST",
       body: JSON.stringify(datos),
@@ -316,8 +300,6 @@ async function guardarProyecto(evento) {
   boton.disabled = false;
 }
 
-/* --- Eliminar --- */
-
 async function borrarProyecto(id, titulo) {
   if (!confirm("¿Eliminar el proyecto \"" + titulo + "\"?")) return;
   mensaje.hidden = true;
@@ -329,7 +311,5 @@ async function borrarProyecto(id, titulo) {
   } catch (error) {
     mostrarMensaje(mensaje, error.message, "error");
   }
-}
-
-// Arranca el home 
+} 
 if (formProyecto) iniciarHome();
