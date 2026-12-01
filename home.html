@@ -7,7 +7,7 @@
   <title>Panel · Game List Backoffice</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<!-- El body está oculto hasta que home.js confirma que hay una sesión válida -->
+
 <body hidden>
   <header class="topbar">
     <a class="brand" href="home.html">Game List</a>
@@ -64,12 +64,10 @@
       </form>
     </section>
 
-    <!-- Aquí se muestran los proyectos -->
     <div class="proyectos" id="lista-proyectos"></div>
     <p id="sin-proyectos" hidden>Aún no tienes proyectos. Usa el botón "Agregar proyecto" para crear el primero.</p>
   </main>
 
-  <!-- Plantilla de cada proyecto: home.js la copia por cada proyecto -->
   <template id="plantilla-proyecto">
     <article class="proyecto">
       <img class="proyecto__imagen" alt="" hidden>
